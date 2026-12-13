@@ -36,6 +36,12 @@ export type TrackedOrder = {
   events: { status: OrderStatus; at: string }[];
 };
 
+export type FlavorVoteResult = {
+  votes: { flavorId: string; count: number }[];
+  total: number;
+  myVote: string | null;
+};
+
 async function request<T>(method: "GET" | "POST", path: string, body?: unknown, signal?: AbortSignal): Promise<Result<T>> {
   try {
     const res = await fetch(path, {
@@ -65,6 +71,15 @@ export function joinList(email: string, consent: boolean, website = "", signal?:
 /** Place a Build-a-Box order. The server prices it; never send prices from the browser. */
 export function placeBoxOrder(flavorIds: string[], signal?: AbortSignal) {
   return request<{ order: Order; tracked: boolean }>("POST", "/api/orders", { items: flavorIds }, signal);
+}
+
+export function getFlavorVotes(voterToken?: string, signal?: AbortSignal) {
+  const query = voterToken ? `?voter=${encodeURIComponent(voterToken)}` : "";
+  return request<FlavorVoteResult>("GET", `/api/flavor-votes${query}`, undefined, signal);
+}
+
+export function castFlavorVote(flavorId: string, voterToken: string) {
+  return request<FlavorVoteResult>("POST", "/api/flavor-votes", { flavorId, voterToken });
 }
 
 // ---------- guest orders (placed before signing in, claimable later) ----------
@@ -159,3 +174,4 @@ export const getMyOrders = (signal?: AbortSignal) =>
   request<{ orders: TrackedOrder[] }>("GET", "/api/me/orders", undefined, signal);
 export const cancelMyOrder = (id: string) =>
   request<{ ok: true }>("POST", `/api/me/orders/${encodeURIComponent(id)}/cancel`, {});
+

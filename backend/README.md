@@ -1,11 +1,13 @@
 # Crunch Lab API (Cloudflare Workers + D1)
 
-The backend for [guru-lays-site.vercel.app](https://guru-lays-site.vercel.app), live at `https://crunch-lab-api.gurumurugan291.workers.dev`. It handles Join sign-ups, Build-a-Box orders, and profiles with passkey sign-in and order tracking.
+The backend for [guru-lays-site.vercel.app](https://guru-lays-site.vercel.app), live at `https://crunch-lab-api.gurumurugan291.workers.dev`. It handles Join sign-ups, Build-a-Box demo orders, passkey profiles, order tracking, and the anonymous flavor vote board.
 
 | Endpoint | Method | Sign-in | What it does |
 |---|---|---|---|
 | `/api/health` | GET | | Health check |
 | `/api/flavors` | GET | | Public flavor catalog with server-side prices |
+| `/api/flavor-votes` | GET | | Community flavor vote counts; accepts an optional `voter` UUID to return the browser's current vote |
+| `/api/flavor-votes` | POST | | Cast or change a vote; stores only an HMAC of the random browser token |
 | `/api/signups` | POST | | "First dibs" email sign-up (Join section) |
 | `/api/orders` | POST | optional | Build-a-Box 3-pack order (demo: nothing is charged). Linked to the buyer when signed in |
 | `/api/auth/register/options` · `/verify` | POST | | Create a profile with a passkey |
@@ -114,6 +116,7 @@ users (id PK, display_name, created_at)
        ├─ order_items (order_id FK CASCADE, slot 0–2, flavor_id FK ─▶ flavors RESTRICT, unit_price_cents)
        └─ order_events (order_id FK CASCADE, status, at)   ← tracking timeline
 flavors (id PK, name, price_cents, active)
+flavor_votes (voter_hash PK, flavor_id FK, created_at, updated_at)
 signups (id PK, email_hash UNIQUE, email_ciphertext, email_iv, key_version, consent = 1, created_at)
 auth_challenges (id PK, challenge, purpose, user_handle, display_name, expires_at)   ← single-use, 5 min
 rate_limits (bucket = HMAC(route + IP), window_start, hits)
@@ -148,3 +151,4 @@ npm test
 ## Privacy note
 
 This is a fan concept and isn't affiliated with Lay's or PepsiCo. The Join form says so and asks for consent. Profiles hold no email, and you can delete yours at any time from the profile panel.
+

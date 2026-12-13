@@ -26,6 +26,11 @@ export const orderSchema = z
   })
   .strict();
 
+export const flavorVoteSchema = z.object({
+  flavorId,
+  voterToken: z.uuid(),
+}).strict();
+
 /** Larger cap for passkey payloads, which carry signed binary data. */
 export const MAX_AUTH_BODY_BYTES = 16 * 1024;
 
@@ -86,3 +91,4 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+

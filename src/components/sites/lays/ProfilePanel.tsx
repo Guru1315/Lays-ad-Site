@@ -16,6 +16,7 @@ import {
   type User,
 } from "@/lib/crunchLabApi";
 import { useLays } from "./store";
+import { readEngagement, subscribeEngagement, type Engagement } from "./engagement";
 
 const STEPS: { status: Exclude<OrderStatus, "cancelled">; label: string }[] = [
   { status: "placed", label: "Placed" },
@@ -186,6 +187,9 @@ function SignedIn({ user }: { user: User }) {
   const [ordersError, setOrdersError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [engagement, setEngagement] = useState<Engagement>(() => readEngagement());
+
+  useEffect(() => subscribeEngagement(() => setEngagement(readEngagement())), []);
 
   const apply = useCallback((res: Awaited<ReturnType<typeof getMyOrders>>) => {
     if (res.ok) {
@@ -236,6 +240,20 @@ function SignedIn({ user }: { user: User }) {
   return (
     <div className="pp-body">
       <NameEditor user={user} />
+
+      <section className="pp-card pp-collectibles" aria-labelledby="pp-badges-h">
+        <div className="pp-row">
+          <h3 id="pp-badges-h" className="pp-sub mono">YOUR CRUNCH BADGES</h3>
+          <span className="pp-muted pp-small">{[engagement.quizCompletions > 0, engagement.customBagsSaved > 0, engagement.votesCast > 0, engagement.bestCrunchRun >= 10].filter(Boolean).length}/4</span>
+        </div>
+        <div className="pp-collectible-grid">
+          <Collectible unlocked={engagement.quizCompletions > 0} icon="✦" name="Taste Scout" />
+          <Collectible unlocked={engagement.customBagsSaved > 0} icon="◈" name="Bag Designer" />
+          <Collectible unlocked={engagement.votesCast > 0} icon="◉" name="Flavor Voice" />
+          <Collectible unlocked={engagement.bestCrunchRun >= 10} icon="✹" name="Crunch Master" />
+        </div>
+        <p className="pp-muted pp-small">Your badges and custom bag saves are stored on this device.</p>
+      </section>
 
       <div className="pp-orders" role="region" aria-labelledby="pp-orders-h">
         <div className="pp-row">
@@ -292,6 +310,15 @@ function SignedIn({ user }: { user: User }) {
           {confirmDelete ? "Tap again to delete your profile for good" : "Delete profile"}
         </button>
       </div>
+    </div>
+  );
+}
+
+function Collectible({ unlocked, icon, name }: { unlocked: boolean; icon: string; name: string }) {
+  return (
+    <div className={`pp-collectible ${unlocked ? "is-unlocked" : ""}`} aria-label={`${name}: ${unlocked ? "unlocked" : "locked"}`}>
+      <span aria-hidden="true">{unlocked ? icon : "•"}</span>
+      <small>{name}</small>
     </div>
   );
 }

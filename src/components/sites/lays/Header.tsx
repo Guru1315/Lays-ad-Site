@@ -8,13 +8,14 @@ const NAV = [
   { id: "flavors", label: "Flavors" },
   { id: "inside", label: "Inside" },
   { id: "shop", label: "Shop" },
+  { id: "play-lab", label: "Lab" },
   { id: "range", label: "Range" },
   { id: "qa", label: "Q&A" },
   { id: "join", label: "Join" },
 ];
 
 /** Which sections have a light background (header switches to dark ink). */
-const LIGHT = new Set(["storm-tail", "shop-wall", "range", "qa"]);
+const LIGHT = new Set(["storm-tail", "shop-wall", "play-lab", "range", "qa"]);
 
 export function LogoBadge({ size = 52 }: { size?: number }) {
   return (
@@ -173,3 +174,4 @@ export function Header() {
     </header>
   );
 }
+

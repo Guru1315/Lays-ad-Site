@@ -11,11 +11,12 @@ import {
   verifyRegistration,
 } from "./passkeys";
 import { cancelOrder, claimOrders, deleteAccount, listOrders, updateDisplayName } from "./profile";
-import { hitRateLimit, insertOrder, insertSignup, listActiveFlavors, priceBox } from "./repo";
+import { hitRateLimit, insertOrder, insertSignup, listActiveFlavors, listFlavorVotes, priceBox, saveFlavorVote } from "./repo";
 import { clearSessionCookie, createSession, deleteSession, getSessionUser, type SessionUser } from "./sessions";
 import {
   claimSchema,
   emptySchema,
+  flavorVoteSchema,
   fieldErrors,
   loginVerifySchema,
   MAX_AUTH_BODY_BYTES,
@@ -54,6 +55,8 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const routes: Route[] = [
   { name: "health", method: "GET", path: "/api/health", handler: async ({ cors }) => json(200, { ok: true }, cors) },
   { name: "flavors", method: "GET", path: "/api/flavors", handler: handleFlavors },
+  { name: "flavor-votes", method: "GET", path: "/api/flavor-votes", handler: handleFlavorVotes },
+  { name: "cast-flavor-vote", method: "POST", path: "/api/flavor-votes", handler: handleCastFlavorVote },
   { name: "signups", method: "POST", path: "/api/signups", handler: handleSignup },
   { name: "orders", method: "POST", path: "/api/orders", handler: handleOrder },
 
@@ -195,6 +198,27 @@ async function handleFlavors({ env, cors }: Ctx): Promise<Response> {
   return json(200, { flavors }, { ...cors, "Cache-Control": "public, max-age=300" });
 }
 
+async function handleFlavorVotes({ request, env, cors }: Ctx): Promise<Response> {
+  const token = new URL(request.url).searchParams.get("voter") ?? "";
+  const voterHash = /^[0-9a-f-]{36}$/i.test(token)
+    ? await lookupHash(await importKeys(env.EMAIL_ENC_KEY, env.EMAIL_HASH_KEY), `flavor-vote:${token}`)
+    : null;
+  return json(200, await listFlavorVotes(env.DB, voterHash), { ...cors, "Cache-Control": "no-store" });
+}
+
+async function handleCastFlavorVote({ request, env, cors }: Ctx): Promise<Response> {
+  const body = await parseBody(request, cors, flavorVoteSchema);
+  if (!body.ok) return body.response;
+  const flavors = await listActiveFlavors(env.DB);
+  if (!flavors.some((flavor) => flavor.id === body.data.flavorId)) {
+    return error(422, "invalid_input", "Choose an available flavor", cors, { flavorId: "Unknown flavor" });
+  }
+  const keys = await importKeys(env.EMAIL_ENC_KEY, env.EMAIL_HASH_KEY);
+  const voterHash = await lookupHash(keys, `flavor-vote:${body.data.voterToken}`);
+  await saveFlavorVote(env.DB, voterHash, body.data.flavorId);
+  return json(200, await listFlavorVotes(env.DB, voterHash), { ...cors, "Cache-Control": "no-store" });
+}
+
 async function handleSignup({ request, env, cors }: Ctx): Promise<Response> {
   const body = await parseBody(request, cors, signupSchema);
   if (!body.ok) return body.response;
@@ -315,3 +339,4 @@ function badBody(status: 400 | 413, cors: Record<string, string>): Response {
     ? error(413, "payload_too_large", "Request is too large", cors)
     : error(400, "bad_json", "Body must be valid JSON", cors);
 }
+

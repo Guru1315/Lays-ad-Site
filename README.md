@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://lays-ad-site.vercel.app"><img src="assets/banner.svg" alt="Crunch Lab: a spinning 3D chip bag over pulsing flavor rings" width="100%"></a>
+<a href="https://guru-lays-site.vercel.app"><img src="assets/banner.svg" alt="Crunch Lab: a spinning 3D chip bag over pulsing flavor rings" width="100%"></a>
 
 # Crunch Lab · Lay's 3D Experience
 
 A scroll-driven 3D flavor showcase: a carousel of spinning chip bags, a pinned story, a chip storm, a flavor wall with a Build-a-Box shop, and "The Rack".
 
-[![Live demo](https://img.shields.io/badge/LIVE_DEMO-lays--ad--site.vercel.app-e3243a?style=for-the-badge&logo=vercel&logoColor=white)](https://lays-ad-site.vercel.app)
+[![Live demo](https://img.shields.io/badge/LIVE_DEMO-guru--lays--site.vercel.app-e3243a?style=for-the-badge&logo=vercel&logoColor=white)](https://guru-lays-site.vercel.app)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs) ![Three.js](https://img.shields.io/badge/Three.js-r170-000?logo=threedotjs) ![GSAP](https://img.shields.io/badge/GSAP-3-88ce02?logo=greensock&logoColor=white) ![Lenis](https://img.shields.io/badge/Lenis-smooth_scroll-ff98a2) ![Built with Claude Code](https://img.shields.io/badge/built_with-Claude_Code-d97757)
 
@@ -18,7 +18,7 @@ A scroll-driven 3D flavor showcase: a carousel of spinning chip bags, a pinned s
 
 <div align="center">
 
-<a href="https://lays-ad-site.vercel.app"><img src="assets/hero-3d.gif" alt="The 3D bag carousel rotating between flavors while the background rings change color" width="100%"></a>
+<a href="https://guru-lays-site.vercel.app"><img src="assets/hero-3d.gif" alt="The 3D bag carousel rotating between flavors while the background rings change color" width="100%"></a>
 
 <sub>Recorded from the live site: real WebGL bags on an arc, re-theming the page for each flavor. Click it to open the demo.</sub>
 
@@ -82,8 +82,21 @@ All taken from the live deployment at 1600 × 900.
 - **The page re-themes per flavor.** Each flavor sets CSS variables (color, deep, glow, ink), and the background rings sweep to the new colors from the center outward.
 - **Tested in a real browser.** 17 automated interaction checks pass on the live site at desktop and phone width.
 
-This repo holds the prompts, screenshots and recordings, plus the site's backend in [`backend/`](backend/README.md): a Cloudflare Worker with a D1 database for Join sign-ups and Build-a-Box orders, including its security review and deploy steps. The frontend source code isn't included.
+This repo holds the prompts, screenshots and recordings, plus the site's backend in [`backend/`](backend/README.md): a Cloudflare Worker with a D1 database for Join sign-ups and Build-a-Box orders, including its security review and deploy steps. The front-end source is now included in this repository under `src/` and `public/`. The demo API and passkey profile backend lives in [`backend/`](backend/README.md).
 
 > **Fan concept.** This site is not affiliated with Lay's or PepsiCo. The Lay's name, logo and pack designs belong to their owners. The store and sign-up are demos: nothing is sold and no emails are sent.
 
 ## This Project Is Still In Progress Soon May Complete <<<<<<<.....
+
+## Run locally
+
+The front end and API run as two services. Follow [backend/README.md](backend/README.md) to install the Worker dependencies, create local secrets, and apply the local D1 migrations. Add these server-only values to the project root's ignored `.env.local` file, using the same `PROXY_SECRET` value as `backend/.dev.vars`:
+
+```dotenv
+API_ORIGIN=http://localhost:8787
+API_PROXY_SECRET=your-local-PROXY_SECRET
+```
+
+Then run `npm run dev` in `backend/` and `npm run dev` in the project root. Open `http://localhost:3000`.
+
+The browser calls `/api/*` on the Next.js origin. [src/proxy.ts](src/proxy.ts) forwards those requests to the Worker and keeps the session cookie first-party. For production setup and key handling, see [backend/README.md](backend/README.md).

@@ -1,0 +1,12 @@
+# Upload only what the Lay's site needs to build
+.agents
+.claude
+.github
+docs
+scripts
+Dockerfile
+Dockerfile.dev
+docker-compose.yml
+.dockerignore
+*.md
+tsconfig.tsbuildinfo

@@ -1,0 +1,327 @@
+/* Crunch Lab — Lay's concept rebuilt from the public screenshots. */
+
+.lays {
+  --flavor: #c8102e;
+  --deep: #5c0614;
+  --glow: #ff4b5c;
+  --ink: #ffffff;
+  --cream: #ebe6df;
+  --cream-2: #e3ddd4;
+  --coal: #141110;
+  --brown: #1d1511;
+  --orange: #ff6a1a;
+  --f-display: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --f-body: var(--font-inter), "Inter", system-ui, sans-serif;
+  --f-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --f-script: var(--font-pacifico), "Pacifico", cursive;
+  font-family: var(--f-body);
+  color: #fff;
+  background: var(--deep);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lays * {
+  box-sizing: border-box;
+}
+
+:where(.lays) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+
+.lays img,
+.lays .bag-img {
+  -webkit-user-drag: none;
+  user-select: none;
+  display: block;
+}
+
+.lays .mono {
+  font-family: var(--f-mono);
+  letter-spacing: 0.18em;
+  font-weight: 600;
+}
+
+.lays .display-x {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.lays .condensed {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+.lays .kicker {
+  font-size: 12px;
+  margin: 0 0 14px;
+  opacity: 0.75;
+}
+
+.lays .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lays section {
+  position: relative;
+}
+
+/* keep 3D-transformed cards in their own layer, below the fixed header */
+.lays > main {
+  position: relative;
+  z-index: 0;
+}
+
+/* section frame: thin rounded border with plus marks at the corners */
+.lays section::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+  border-radius: 22px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lays section::after {
+  content: "";
+  position: absolute;
+  inset: 34px 36px;
+  pointer-events: none;
+  z-index: 1;
+  --pm: var(--line-strong, rgba(255, 255, 255, 0.5));
+  background:
+    linear-gradient(var(--pm), var(--pm)) left 0 top 5px / 11px 1px,
+    linear-gradient(var(--pm), var(--pm)) left 5px top 0 / 1px 11px,
+    linear-gradient(var(--pm), var(--pm)) right 0 top 5px / 11px 1px,
+    linear-gradient(var(--pm), var(--pm)) right 5px top 0 / 1px 11px,
+    linear-gradient(var(--pm), var(--pm)) left 0 bottom 5px / 11px 1px,
+    linear-gradient(var(--pm), var(--pm)) left 5px bottom 0 / 1px 11px,
+    linear-gradient(var(--pm), var(--pm)) right 0 bottom 5px / 11px 1px,
+    linear-gradient(var(--pm), var(--pm)) right 5px bottom 0 / 1px 11px;
+  background-repeat: no-repeat;
+}
+
+/* ───────── Logo ───────── */
+.lays-logo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, #ffd400 0 6deg, #ffc400 6deg 12deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+
+.lays-logo-ribbon {
+  font-family: var(--f-script);
+  color: #fff;
+  font-size: 0.42em;
+  line-height: 1;
+  padding: 0.18em 0.22em 0.28em;
+  width: 118%;
+  text-align: center;
+  background: #e3001b;
+  border: 2px solid #fff;
+  border-radius: 40% 40% 50% 50% / 30% 30% 60% 60%;
+  transform: rotate(-8deg);
+  text-shadow: 0 2px 0 rgba(120, 0, 0, 0.5);
+}
+
+.lays-header .lays-logo {
+  font-size: 46px;
+}
+
+/* ───────── Header ───────── */
+.lays-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 36px 36px 0;
+  pointer-events: none;
+  color: #fff;
+  transition: color 0.4s ease;
+}
+
+.lays-header > * {
+  pointer-events: auto;
+}
+
+.lays[data-ready="0"] .lays-header {
+  opacity: 0;
+}
+
+.lh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  text-decoration: none;
+  color: inherit;
+  justify-self: start;
+}
+
+.lh-brand-text {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  opacity: 0.85;
+}
+
+.lh-pill {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lh-pill a {
+  position: relative;
+  z-index: 1;
+  padding: 11px 21px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  transition: color 0.35s ease;
+}
+
+.lh-pill a.is-current {
+  color: #111;
+}
+
+.lh-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.55s cubic-bezier(0.65, 0, 0.2, 1),
+    width 0.55s cubic-bezier(0.65, 0, 0.2, 1),
+    background 0.4s;
+}
+
+.lh-actions {
+  justify-self: end;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.lh-chip-btn {
+  position: relative;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.lh-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.lh-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.lh-eq i {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.lh-sound.is-on .lh-eq i {
+  animation: lh-eq 0.8s ease-in-out infinite alternate;
+}
+
+.lh-sound.is-on .lh-eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.lh-sound.is-on .lh-eq i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+
+.lh-sound.is-on .lh-eq i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+
+@keyframes lh-eq {
+  to {
+    height: 12px;
+  }
+}
+
+.lh-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.lh-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.7;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+}
+
+.lh-dots i.is-full {
+  background: var(--orange);
+  border-color: var(--orange);
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.lh-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  border-radi

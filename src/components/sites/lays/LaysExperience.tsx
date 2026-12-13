@@ -203,4 +203,52 @@ export function LaysExperience() {
       assets,
       cutouts,
       ready,
-      activ
+      active,
+      setActive,
+      box,
+      addToBox,
+      removeFromBox,
+      checkout,
+      checkingOut,
+      basket,
+      sound,
+      toggleSound,
+      toast,
+      scrollTo,
+      user,
+      refreshUser,
+      setUser,
+      profileOpen,
+      openProfile,
+      closeProfile,
+    }),
+    [
+      assets, cutouts, ready, active, setActive, box, addToBox, removeFromBox, checkout, checkingOut, basket,
+      sound, toggleSound, toast, scrollTo, user, refreshUser, profileOpen, openProfile, closeProfile,
+    ],
+  );
+
+  return (
+    <LaysContext.Provider value={value}>
+      <div ref={rootRef} className="lays" data-ready={ready ? "1" : "0"}>
+        {!ready && <Preloader progress={progress} loaded={!!assets} onDone={onPreloaderDone} />}
+        <Header />
+        <ProfilePanel />
+        <main>
+          <Hero />
+          <Story />
+          <Storm />
+          <Wall />
+          <BuildBox />
+          <Rack />
+          <Faq />
+          <Join />
+        </main>
+        <div className={`lays-toast ${toastMsg ? "is-on" : ""}`} role="status" aria-live="polite">
+          {toastMsg}
+        </div>
+      </div>
+    </LaysContext.Provider>
+  );
+}
+

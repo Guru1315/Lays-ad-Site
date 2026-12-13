@@ -4,7 +4,7 @@
 
 # Crunch Lab · Lay's 3D Experience
 
-A scroll-driven 3D flavor showcase: a carousel of spinning chip bags, a pinned story, a chip storm, a flavor wall with a Build-a-Box shop, and "The Rack".
+A scroll-driven 3D flavor showcase: a carousel of spinning chip bags, a pinned story, a chip storm, a flavor wall, Build-a-Box, The Rack, and an interactive Flavor Lab.
 
 [![Live demo](https://img.shields.io/badge/LIVE_DEMO-guru--lays--site.vercel.app-e3243a?style=for-the-badge&logo=vercel&logoColor=white)](https://guru-lays-site.vercel.app)
 
@@ -31,6 +31,8 @@ A scroll-driven 3D flavor showcase: a carousel of spinning chip bags, a pinned s
 | 🖱️ **Drag or swipe** the carousel | ⬅️➡️ **Arrows** step through flavors |
 | 🔍 **Click the center bag** to zoom it, then press **Esc** | 🔊 **Sound** toggle in the header |
 | ➕ **Add 3 bags** from the Wall to your box | 🎡 **Drag the wheel** on The Rack, then **Taste it** |
+| 🧪 **Take the Flavor Finder quiz** and build your match | 🎨 **Design a bag**, save it here, or share a link |
+| 🗳️ **Vote on a flavor** and watch the community tally | ✦ **Catch chips** in the 15-second Crunch Run |
 
 ---
 
@@ -82,11 +84,9 @@ All taken from the live deployment at 1600 × 900.
 - **The page re-themes per flavor.** Each flavor sets CSS variables (color, deep, glow, ink), and the background rings sweep to the new colors from the center outward.
 - **Tested in a real browser.** 17 automated interaction checks pass on the live site at desktop and phone width.
 
-This repo holds the prompts, screenshots and recordings, plus the site's backend in [`backend/`](backend/README.md): a Cloudflare Worker with a D1 database for Join sign-ups and Build-a-Box orders, including its security review and deploy steps. The front-end source is now included in this repository under `src/` and `public/`. The demo API and passkey profile backend lives in [`backend/`](backend/README.md).
+This repo contains the Next.js frontend and the site's Cloudflare Worker + D1 backend in [`backend/`](backend/README.md). The Flavor Lab adds a quick preference quiz, shareable custom bag designs, community flavor voting, a short chip-catching game, and profile badges. Custom designs and badges stay in browser storage; vote totals are stored in D1 with a keyed hash of a random browser token.
 
 > **Fan concept.** This site is not affiliated with Lay's or PepsiCo. The Lay's name, logo and pack designs belong to their owners. The store and sign-up are demos: nothing is sold and no emails are sent.
-
-## This Project Is Still In Progress Soon May Complete <<<<<<<.....
 
 ## Run locally
 
@@ -100,3 +100,4 @@ API_PROXY_SECRET=your-local-PROXY_SECRET
 Then run `npm run dev` in `backend/` and `npm run dev` in the project root. Open `http://localhost:3000`.
 
 The browser calls `/api/*` on the Next.js origin. [src/proxy.ts](src/proxy.ts) forwards those requests to the Worker and keeps the session cookie first-party. For production setup and key handling, see [backend/README.md](backend/README.md).
+

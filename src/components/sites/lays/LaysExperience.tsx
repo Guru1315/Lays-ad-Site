@@ -17,6 +17,7 @@ import { Story } from "./Story";
 import { Storm } from "./Storm";
 import { Wall } from "./Wall";
 import { BuildBox } from "./BuildBox";
+import { PlayLab } from "./PlayLab";
 import { Rack } from "./Rack";
 import { Faq } from "./Faq";
 import { Join } from "./Join";
@@ -240,6 +241,7 @@ export function LaysExperience() {
           <Storm />
           <Wall />
           <BuildBox />
+          <PlayLab />
           <Rack />
           <Faq />
           <Join />

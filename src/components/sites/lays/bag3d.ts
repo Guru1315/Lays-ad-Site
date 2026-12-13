@@ -189,4 +189,132 @@ const CUT_H = 580;
 type Studio = { scene: THREE.Scene; cam: THREE.PerspectiveCamera; bag: THREE.Group | null };
 let studio: Studio | null = null;
 
-function getSt
+function getStudio(renderer: THREE.WebGLRenderer): Studio {
+  if (!studio) {
+    const scene = new THREE.Scene();
+    setupEnvironment(renderer, scene);
+    const cam = new THREE.PerspectiveCamera(26, CUT_W / CUT_H, 0.1, 50);
+    cam.position.set(0, 0, 7.2);
+    studio = { scene, cam, bag: null };
+  }
+  return studio;
+}
+
+/** Puts a bag in the studio the first time; later flavors only swap its textures. */
+function ensureStudioBag(s: Studio, tex: PackTextures) {
+  if (s.bag) return false;
+  // One bag, one pair of materials: swapping the map keeps the compiled shader
+  // instead of recompiling it for every flavor.
+  s.bag = createBag(tex);
+  // same material setup as the hero, so the hero reuses this compiled shader
+  s.bag.children.forEach((m) => (((m as THREE.Mesh).material as THREE.Material).transparent = true));
+  s.bag.rotation.set(0.05, -0.32, 0.04);
+  s.scene.add(s.bag);
+  return true;
+}
+
+/**
+ * Compiles the bag shader without freezing the page: three.js uses the browser's
+ * parallel shader compile where available, so the loader keeps animating.
+ */
+async function compileStudio(f: Flavor, fonts: PackFonts) {
+  const renderer = getSharedRenderer();
+  const s = getStudio(renderer);
+  ensureStudioBag(s, makePackTextures(f, fonts, renderer));
+  await renderer.compileAsync(s.scene, s.cam).catch(() => undefined);
+}
+
+/** Renders one flavor's bag cut-out and ingredient art. */
+function renderCutout(f: Flavor, fonts: PackFonts) {
+  const renderer = getSharedRenderer();
+  const s = getStudio(renderer);
+  const tex = makePackTextures(f, fonts, renderer);
+
+  if (!ensureStudioBag(s, tex)) {
+    const [front, back] = s.bag!.children as THREE.Mesh[];
+    const fm = front.material as THREE.MeshPhysicalMaterial;
+    const bm = back.material as THREE.MeshPhysicalMaterial;
+    fm.map?.dispose();
+    bm.map?.dispose();
+    fm.map = tex.front;
+    bm.map = tex.back;
+  }
+
+  // The hero shares this renderer, so save and restore its size around the shot.
+  const size = renderer.getSize(new THREE.Vector2());
+  const ratio = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(CUT_W, CUT_H, false);
+  renderer.render(s.scene, s.cam);
+  const image = copyCanvas(renderer.domElement);
+  renderer.setPixelRatio(ratio);
+  if (size.x > 0 && size.y > 0) renderer.setSize(size.x, size.y, false);
+
+  const ingredient = document.createElement("canvas");
+  ingredient.width = 320;
+  ingredient.height = 320;
+  drawIngredient(ingredient.getContext("2d")!, f, 160, 160, 0.95);
+  return { image, ingredient };
+}
+
+/** Runs `fn` when the browser is idle (or soon, where requestIdleCallback is missing). */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    if ("requestIdleCallback" in window) window.requestIdleCallback(() => resolve(), { timeout: 400 });
+    else setTimeout(resolve, 16);
+  });
+}
+
+/**
+ * The minimum needed before the page can show: fonts for the pack art, and one bag
+ * rendered so the WebGL shader is compiled before the hero draws. Everything else
+ * is produced afterwards by `renderCutouts`.
+ */
+export async function prepareBagAssets(
+  onProgress: (p: number) => void,
+  isCancelled: () => boolean = () => false,
+  onCutout?: (id: string, image: HTMLCanvasElement, ingredient: HTMLCanvasElement) => void,
+): Promise<BagAssets | null> {
+  const fonts: PackFonts = {
+    script: cssFont("--font-pacifico", "cursive"),
+    display: cssFont("--font-archivo", "sans-serif"),
+    mono: cssFont("--font-jetbrains", "monospace"),
+  };
+  await Promise.all([
+    document.fonts.load(`80px ${fonts.script}`),
+    document.fonts.load(`800 30px ${fonts.display}`),
+    document.fonts.load(`700 22px ${fonts.mono}`),
+  ]).catch(() => undefined);
+  onProgress(0.5);
+  // let the loader paint before the (blocking) shader compile
+  await new Promise((r) => setTimeout(r, 0));
+  if (isCancelled()) return null;
+
+  const first = FLAVORS[0];
+  await compileStudio(first, fonts);
+  onProgress(0.85);
+  if (isCancelled()) return null;
+  const { image, ingredient } = renderCutout(first, fonts);
+  onCutout?.(first.id, image, ingredient);
+  onProgress(1);
+  return { fonts };
+}
+
+/** Renders the remaining cut-outs one per idle slot, so scrolling and the hero stay smooth. */
+export async function renderCutouts(
+  fonts: PackFonts,
+  skip: Set<string>,
+  onCutout: (id: string, image: HTMLCanvasElement, ingredient: HTMLCanvasElement) => void,
+  isCancelled: () => boolean = () => false,
+) {
+  for (const f of FLAVORS) {
+    if (skip.has(f.id)) continue;
+    await whenIdle();
+    if (isCancelled()) return;
+    const { image, ingredient } = renderCutout(f, fonts);
+    onCutout(f.id, image, ingredient);
+  }
+  // Free the last textures but keep the materials, so their compiled shader stays cached.
+  studio?.bag?.children.forEach((m) => ((m as THREE.Mesh).material as THREE.MeshPhysicalMaterial).map?.dispose());
+}
+

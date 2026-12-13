@@ -185,4 +185,66 @@ export function Story() {
 
         <svg className="story-lines" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <line key={i} ref={(el) => void (lineRefs.current[i] = el)} stroke="rgba(255,2
+            <line key={i} ref={(el) => void (lineRefs.current[i] = el)} stroke="rgba(255,255,255,0.7)" strokeWidth="1" />
+          ))}
+        </svg>
+        {ch.callouts.map((c, i) => (
+          <div
+            key={`${chapter}-${i}`}
+            ref={(el) => void (calloutRefs.current[i] = el)}
+            className={`story-callout ${LABEL_OFFSETS[i].left ? "is-left" : ""}`}
+            style={{ ["--dx" as string]: `${LABEL_OFFSETS[i].dx}px`, ["--dy" as string]: `${LABEL_OFFSETS[i].dy}px` }}
+          >
+            <span className="story-dot" />
+            <div className="story-label">
+              <b className="mono">{c.title}</b>
+              <span>{c.text}</span>
+            </div>
+          </div>
+        ))}
+
+        <div className="story-copy">
+          <div className="story-progress mono">
+            <span className="story-progress-num">{pad2(chapter + 1)}</span>
+            <span className="story-progress-bar">
+              <span ref={barRef} />
+            </span>
+            <span className="story-progress-total">04</span>
+          </div>
+          <p className="story-kicker mono">
+            <i /> CHAPTER {pad2(chapter + 1)} — {ch.key}
+          </p>
+          <h2 className="story-title display-x" key={`t${chapter}`}>
+            {ch.title.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </h2>
+          <p className="story-body" key={`b${chapter}`}>
+            {ch.body}
+          </p>
+        </div>
+
+        <ol className="story-rail" aria-label="Chapters">
+          {CHAPTERS.map((c, i) => (
+            <li key={c.key} className={i === chapter ? "is-active" : ""}>
+              {i === chapter && (
+                <span className="story-rail-label">
+                  <b className="mono">
+                    {pad2(i + 1)} {c.key}
+                  </b>
+                  <span>{c.rail}</span>
+                </span>
+              )}
+              <span className="story-rail-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path d={RAIL_ICONS[i]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+

@@ -225,4 +225,192 @@ export function drawIngredient(ctx: CanvasRenderingContext2D, f: Flavor, x: numb
       break;
     }
     case "bacon": {
-      
+      ctx.lineWidth = 34;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(-130, 0);
+      ctx.bezierCurveTo(-60, -60, 0, 60, 130, -10);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#f6d3b8";
+      ctx.stroke();
+      ctx.fillStyle = "#f7c23a";
+      ctx.beginPath();
+      ctx.roundRect(-70, 40, 140, 70, 10);
+      ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/** Lay-style sun badge: yellow burst, red ribbon, script wordmark. */
+export function drawBadge(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fonts: PackFonts) {
+  ctx.save();
+  ctx.translate(x, y);
+  // rays
+  ctx.fillStyle = "#ffcf00";
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffe14d";
+  for (let i = 0; i < 28; i++) {
+    const a0 = (i / 28) * Math.PI * 2;
+    const a1 = a0 + Math.PI / 28;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, r * 0.98, a0, a1);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const g = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
+  g.addColorStop(0, "rgba(255,255,255,0.35)");
+  g.addColorStop(1, "rgba(255,170,0,0.25)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  // ribbon
+  ctx.fillStyle = "#e3001b";
+  ctx.beginPath();
+  ctx.moveTo(-r * 1.08, -r * 0.18);
+  ctx.bezierCurveTo(-r * 0.4, -r * 0.62, r * 0.4, -r * 0.42, r * 1.08, -r * 0.36);
+  ctx.lineTo(r * 1.08, r * 0.22);
+  ctx.bezierCurveTo(r * 0.4, r * 0.22, -r * 0.4, r * 0.02, -r * 1.08, r * 0.38);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = r * 0.03;
+  ctx.stroke();
+  // wordmark
+  ctx.rotate(-0.08);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `${Math.round(r * 0.62)}px ${fonts.script}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(120,0,0,0.6)";
+  ctx.shadowOffsetY = r * 0.03;
+  ctx.fillText("Lay's", 0, -r * 0.08);
+  ctx.restore();
+}
+
+/** Flat pack texture (1024x1536), seals at top and bottom, art edge to edge. */
+export function drawPackArt(f: Flavor, fonts: PackFonts): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = W * S;
+  cv.height = H * S;
+  const ctx = cv.getContext("2d")!;
+  ctx.scale(S, S);
+  const rand = rng(seedOf(f.id));
+
+  // body
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, f.bag[0]);
+  bg.addColorStop(1, f.bag[1]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // flavor glow behind the badge (one gradient fill, cheap to draw)
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, W * 0.9);
+  glow.addColorStop(0, "rgba(255,255,255,0.28)");
+  glow.addColorStop(0.5, "rgba(255,255,255,0.06)");
+  glow.addColorStop(1, "rgba(0,0,0,0.12)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // vertical colour band (top centre), as on the real packs
+  ctx.fillStyle = f.seal;
+  ctx.fillRect(W * 0.44, 0, W * 0.12, H * 0.2);
+
+  // seals
+  const sealH = H * SEAL;
+  for (const top of [0, H - sealH]) {
+    ctx.fillStyle = shade(f.bag[1], -0.12);
+    ctx.fillRect(0, top, W, sealH);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    for (let x = 0; x < W; x += 12) ctx.fillRect(x, top, 5, sealH);
+  }
+
+  // top claims
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.font = `700 26px ${fonts.display}`;
+  ctx.textAlign = "center";
+  ctx.fillText("NO COLORS FROM", W * 0.2, H * 0.12);
+  ctx.fillText("ARTIFICIAL SOURCES", W * 0.2, H * 0.14);
+  ctx.fillText("NO ARTIFICIAL", W * 0.8, H * 0.12);
+  ctx.fillText("FLAVORS", W * 0.8, H * 0.14);
+  ctx.font = `700 22px ${fonts.mono}`;
+  ctx.fillText("1938", W * 0.5, H * 0.15);
+
+  // badge
+  drawBadge(ctx, W * 0.5, H * 0.34, 250, fonts);
+
+  // flavor label
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.56);
+  ctx.rotate(-0.06);
+  ctx.fillStyle = "rgba(255,255,255,0.95)";
+  ctx.beginPath();
+  ctx.roundRect(-300, -62, 600, 124, 26);
+  ctx.fill();
+  ctx.fillStyle = f.bag[1];
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = f.packLabel;
+  let size = 92;
+  ctx.font = `${size}px ${fonts.script}`;
+  while (ctx.measureText(label).width > 560 && size > 40) {
+    size -= 4;
+    ctx.font = `${size}px ${fonts.script}`;
+  }
+  ctx.fillText(label, 0, -4);
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = `800 30px ${fonts.display}`;
+  ctx.textAlign = "center";
+  ctx.fillText("REAL POTATOES", W * 0.5, H * 0.63);
+
+  // ingredient + chips
+  drawIngredient(ctx, f, W * 0.23, H * 0.75, 1.15);
+  drawChip(ctx, W * 0.62, H * 0.79, 170, f.chip, rand, -0.3);
+  drawChip(ctx, W * 0.8, H * 0.7, 120, f.chip, rand, 0.6);
+  drawChip(ctx, W * 0.42, H * 0.86, 110, f.chip, rand, 0.2);
+
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.font = `700 22px ${fonts.mono}`;
+  ctx.textAlign = "left";
+  ctx.fillText("POTATO CHIPS · NET WT 7.75 OZ", W * 0.06, H - sealH - 26);
+
+  // gloss
+  const gl = ctx.createLinearGradient(0, 0, W, 0);
+  gl.addColorStop(0, "rgba(255,255,255,0)");
+  gl.addColorStop(0.3, "rgba(255,255,255,0.12)");
+  gl.addColorStop(0.36, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl;
+  ctx.fillRect(0, 0, W, H);
+  return cv;
+}
+
+/** Back of pack: same colours, nutrition-style panel. */
+export function drawPackBack(f: Flavor, fonts: PackFonts): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = W / 2;
+  cv.height = H / 2;
+  const ctx = cv.getContext("2d")!;
+  const bg = ctx.createLinearGradient(0, 0, cv.width, cv.height);
+  bg.addColorStop(0, f.bag[1]);
+  bg.addColorStop(1, f.bag[0]);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fillRect(cv.width * 0.18, cv.height * 0.3, cv.width * 0.64, cv.height * 0.42);
+  ctx.fillStyle = "#222";
+  ctx.font = `800 26px ${fonts.display}`;
+  ctx.fillText("Nutrition Facts", cv.width * 0.22, cv.height * 0.36);
+  ctx.fillRect(cv.width * 0.22, cv.height * 0.38, cv.width * 0.56, 6);
+  for (let i = 0; i < 8; i++) ctx.fillRect(cv.width * 0.22, cv.height * (0.42 + i * 0.035), cv.width * (0.3 + (i % 3) * 0.08), 4);
+  drawBadge(ctx, cv.width * 0.5, cv.height * 0.16, 70, fonts);
+  return cv;
+}
+

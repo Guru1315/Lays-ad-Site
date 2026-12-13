@@ -203,4 +203,60 @@ export function Rack() {
                     if (i !== current) goTo(i);
                     spin(i);
                   }}
-                  aria-label={`Spin the ${f
+                  aria-label={`Spin the ${f.name} bag`}
+                >
+                  <BagImage id={f.id} />
+                </button>
+                <span className="rack-tag mono">
+                  {pad2(i + 1)}
+                  <i />
+                </span>
+              </div>
+              <div className="rack-info">
+                <span className="mono rack-of">
+                  {pad2(i + 1)} / {pad2(N)}
+                </span>
+                <span className="rack-name display-x">
+                  {f.lines.map((l) => (
+                    <span key={l}>{l}</span>
+                  ))}
+                </span>
+                <button
+                  type="button"
+                  className="rack-taste mono"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => {
+                    setActive(i);
+                    scrollTo("#flavors");
+                  }}
+                >
+                  TASTE IT →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="rack-wheel" {...bindDrag(340 / RULER_STEP)}>
+        <span className="rack-counter mono">
+          {pad2(current + 1)} / {pad2(N)}
+        </span>
+        <div className="rack-ruler-mask" aria-hidden="true">
+        <div className="rack-ruler" ref={rulerRef}>
+          {FLAVORS.map((f, i) => (
+            <div key={f.id} className="rack-major" style={{ left: i * RULER_STEP }}>
+              <span className="mono">{pad2(i + 1)}</span>
+              {i < N - 1 &&
+                [1, 2, 3, 4, 5].map((m) => <i key={m} className="rack-minor" style={{ left: (m * RULER_STEP) / 6 }} />)}
+            </div>
+          ))}
+        </div>
+        </div>
+        <span className="rack-needle" aria-hidden="true" />
+        <span className="rack-drag mono">DRAG THE WHEEL</span>
+      </div>
+    </section>
+  );
+}
+

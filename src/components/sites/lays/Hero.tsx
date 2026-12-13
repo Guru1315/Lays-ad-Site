@@ -183,4 +183,11 @@ export function Hero() {
       </div>
 
       {zoomed && (
-        <button type="button" className="hero-unzoom mono" onClick={() => sceneRef.current?.setZoom(fal
+        <button type="button" className="hero-unzoom mono" onClick={() => sceneRef.current?.setZoom(false)}>
+          DRAG TO SPIN · CLICK OR ESC TO CLOSE
+        </button>
+      )}
+    </section>
+  );
+}
+

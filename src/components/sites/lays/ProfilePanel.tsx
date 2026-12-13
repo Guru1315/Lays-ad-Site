@@ -192,4 +192,240 @@ function SignedIn({ user }: { user: User }) {
       setOrders(res.data.orders);
       setOrdersError("");
     } else if (res.error.code !== "aborted") {
-      setOrdersError(res.erro
+      setOrdersError(res.error.message);
+    }
+  }, []);
+
+  /** Manual refresh (button, retry, after cancelling). */
+  const load = useCallback(async () => {
+    setOrdersError("");
+    apply(await getMyOrders());
+  }, [apply]);
+
+  // First load when the panel opens; state only changes once the response arrives.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getMyOrders(ctrl.signal).then(apply);
+    return () => ctrl.abort();
+  }, [apply]);
+
+  async function onSignOut() {
+    setBusy(true);
+    await signOut();
+    setBusy(false);
+    setUser(null);
+    toast("Signed out.");
+  }
+
+  async function onDelete() {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+    setBusy(true);
+    const res = await deleteProfile();
+    setBusy(false);
+    if (res.ok) {
+      setUser(null);
+      toast("Profile deleted.");
+    } else {
+      toast(res.error.message);
+    }
+  }
+
+  return (
+    <div className="pp-body">
+      <NameEditor user={user} />
+
+      <div className="pp-orders" role="region" aria-labelledby="pp-orders-h">
+        <div className="pp-row">
+          <h3 id="pp-orders-h" className="pp-sub mono">
+            YOUR ORDERS
+          </h3>
+          <button type="button" className="pp-link" onClick={() => load()} disabled={orders === null && !ordersError}>
+            Refresh
+          </button>
+        </div>
+
+        {ordersError ? (
+          <div className="pp-card" role="alert">
+            <p>{ordersError}</p>
+            <button type="button" className="pp-btn" onClick={() => load()}>
+              Try again
+            </button>
+          </div>
+        ) : orders === null ? (
+          <ul className="pp-list" aria-busy="true" aria-label="Loading orders">
+            {[0, 1].map((i) => (
+              <li key={i} className="pp-card pp-skeleton" />
+            ))}
+          </ul>
+        ) : orders.length === 0 ? (
+          <div className="pp-card pp-empty">
+            <p>No orders yet.</p>
+            <button
+              type="button"
+              className="pp-btn pp-btn-primary"
+              onClick={() => {
+                closeProfile();
+                scrollTo("#build-box");
+              }}
+            >
+              Build a 3-pack
+            </button>
+          </div>
+        ) : (
+          <ul className="pp-list">
+            {orders.map((o) => (
+              <OrderCard key={o.id} order={o} onChanged={() => load()} />
+            ))}
+          </ul>
+        )}
+        <p className="pp-muted pp-small">Demo store: nothing is charged or shipped. Status updates come from the store owner.</p>
+      </div>
+
+      <div className="pp-foot">
+        <button type="button" className="pp-btn" onClick={onSignOut} disabled={busy}>
+          Sign out
+        </button>
+        <button type="button" className="pp-link pp-danger" onClick={onDelete} disabled={busy}>
+          {confirmDelete ? "Tap again to delete your profile for good" : "Delete profile"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function NameEditor({ user }: { user: User }) {
+  const { setUser } = useLays();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(user.displayName ?? "");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function onSave(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const res = await updateName(value.trim() ? value.trim() : null);
+    setSaving(false);
+    if (res.ok) {
+      setUser(res.data.user);
+      setEditing(false);
+    } else {
+      setError(res.error.fields?.displayName ?? res.error.message);
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className="pp-hello">
+        <p className="pp-greet">
+          Hi, <strong>{user.displayName ?? "crunch fan"}</strong>
+        </p>
+        <p className="pp-muted pp-small">Member since {new Date(user.createdAt).toLocaleDateString()}</p>
+        <button
+          type="button"
+          className="pp-link"
+          onClick={() => {
+            setValue(user.displayName ?? "");
+            setEditing(true);
+          }}
+        >
+          Edit name
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="pp-card" onSubmit={onSave}>
+      <label className="pp-label" htmlFor="pp-edit-name">
+        Display name
+      </label>
+      <input
+        id="pp-edit-name"
+        className="pp-input"
+        value={value}
+        maxLength={40}
+        autoFocus
+        onChange={(e) => setValue(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby="pp-edit-error"
+      />
+      <p id="pp-edit-error" className="pp-error" role="alert">
+        {error}
+      </p>
+      <div className="pp-row">
+        <button type="submit" className="pp-btn pp-btn-primary" disabled={saving}>
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button type="button" className="pp-link" onClick={() => setEditing(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function OrderCard({ order, onChanged }: { order: TrackedOrder; onChanged: () => void }) {
+  const { toast } = useLays();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const cancelled = order.status === "cancelled";
+  const reached = new Map(order.events.map((e) => [e.status, e.at]));
+  const currentIndex = STEPS.findIndex((s) => s.status === order.status);
+
+  async function onCancel() {
+    if (!confirm) {
+      setConfirm(true);
+      return;
+    }
+    setBusy(true);
+    const res = await cancelMyOrder(order.id);
+    setBusy(false);
+    setConfirm(false);
+    toast(res.ok ? "Order cancelled." : res.error.message);
+    onChanged();
+  }
+
+  return (
+    <li className={`pp-card pp-order ${cancelled ? "is-cancelled" : ""}`}>
+      <div className="pp-row">
+        <span className="mono pp-small">#{order.id.slice(0, 8).toUpperCase()}</span>
+        <span className={`pp-badge pp-badge-${order.status}`}>{cancelled ? "Cancelled" : STEPS[currentIndex]?.label}</span>
+      </div>
+      <p className="pp-items">{order.items.map((i) => i.name).join(" · ")}</p>
+      <div className="pp-row pp-small">
+        <span className="pp-muted">{when(order.createdAt)}</span>
+        <span>
+          {order.discountCents > 0 && <s className="pp-muted">{money(order.subtotalCents)}</s>} <b>{money(order.totalCents)}</b>
+        </span>
+      </div>
+
+      {cancelled ? (
+        <p className="pp-muted pp-small">Cancelled {reached.get("cancelled") ? when(reached.get("cancelled")!) : ""}</p>
+      ) : (
+        <ol className="pp-track" aria-label="Order progress">
+          {STEPS.map((s, i) => {
+            const done = i <= currentIndex;
+            return (
+              <li key={s.status} className={done ? "is-done" : ""} aria-current={i === currentIndex ? "step" : undefined}>
+                <span className="pp-dot" aria-hidden="true" />
+                <span className="pp-step">{s.label}</span>
+                {reached.get(s.status) && <span className="pp-step-time">{when(reached.get(s.status)!)}</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {order.status === "placed" && (
+        <button type="button" className="pp-link pp-danger" onClick={onCancel} disabled={busy}>
+          {busy ? "Cancelling…" : confirm ? "Tap again to cancel this order" : "Cancel order"}
+        </button>
+      )}
+    </li>
+  );
+}
+

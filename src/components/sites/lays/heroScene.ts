@@ -201,4 +201,93 @@ export class HeroScene {
     if (on) {
       this.clock.getDelta();
       this.loop();
-    } else cancelAnimat
+    } else cancelAnimationFrame(this.raf);
+  }
+
+  resize() {
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    const visH = 2 * this.camera.position.z * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    this.unitPerPx = visH / h;
+    // spread bags with the viewport width (source measured at 1896px wide)
+    const visW = visH * this.camera.aspect;
+    const narrow = w < 700;
+    // phones: pull back so the center bag takes about half the width, with
+    // neighbours peeking in at the edges
+    this.spread = narrow ? 0.72 : Math.max(0.42, visW / 11.47);
+    this.camera.zoom = narrow ? 0.8 : 1;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private loop = () => {
+    if (!this.running) return;
+    this.raf = requestAnimationFrame(this.loop);
+    const dt = Math.min(0.05, this.clock.getDelta());
+    const t = this.clock.elapsedTime;
+    const k = 1 - Math.pow(0.0015, dt);
+    this.pos += (this.target - this.pos) * k;
+    this.zoomAmt += ((this.zoomed ? 1 : 0) - this.zoomAmt) * k;
+    const n = FLAVORS.length;
+
+    this.bags.forEach((bag, i) => {
+      const o = wrap(i - this.pos, n);
+      const d = Math.abs(o);
+      const sgn = Math.sign(o);
+      const isCenter = d < 0.5;
+      const p = this.poses[i];
+      const zoomFade = isCenter ? 1 : 1 - this.zoomAmt;
+      p.x = sgn * lerpTable(XS, d) * this.spread;
+      p.y = lerpTable(YS, d) + (isCenter ? Math.sin(t * 1.4) * 0.06 : Math.sin(t + i) * 0.03);
+      p.z = lerpTable(ZS, d) + (isCenter ? this.zoomAmt * 2.4 : -this.zoomAmt * 2);
+      p.s = lerpTable(SS, d);
+      p.ry = -o * 0.28 + (isCenter ? Math.sin(t * 0.8) * 0.12 + this.zoomSpin + this.mouse.x * 0.18 : 0);
+      p.rz = -0.05 - o * 0.03 + (isCenter ? this.mouse.y * -0.05 : 0);
+      p.a = lerpTable(AS, d) * zoomFade;
+
+      bag.position.set(p.x, p.y, p.z);
+      bag.scale.setScalar(p.s);
+      bag.rotation.set(isCenter ? this.mouse.y * -0.12 : 0, p.ry, p.rz);
+      bag.visible = p.a > 0.02;
+      bag.children.forEach((m) => {
+        ((m as THREE.Mesh).material as THREE.MeshPhysicalMaterial).opacity = p.a;
+      });
+    });
+
+    this.chips.forEach((c) => {
+      c.mesh.position.set(
+        c.base.x * this.spread + Math.sin(t * 0.5 + c.phase) * 0.3,
+        c.base.y + Math.cos(t * 0.6 + c.phase) * 0.25,
+        c.base.z,
+      );
+      c.mesh.rotation.x += c.spin.x * dt;
+      c.mesh.rotation.y += c.spin.y * dt;
+      c.mesh.rotation.z += c.spin.z * dt;
+    });
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  dispose() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    this.disposers.forEach((d) => d());
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        const mat = m.material as THREE.MeshPhysicalMaterial;
+        mat.map?.dispose();
+        mat.dispose();
+      }
+    });
+    // the shared renderer stays alive; just detach its canvas
+    this.canvas.remove();
+  }
+
+  get pxPerUnit() {
+    return 1 / this.unitPerPx;
+  }
+}
+

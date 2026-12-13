@@ -19,7 +19,7 @@
     "order:status": "node scripts/set-order-status.mjs"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.9.0",
+    "@cloudflare/vitest-plugin": "1.9.2",
     "@cloudflare/workers-types": "5.20261123.1",
     "typescript": "5.9.3",
     "vitest": "4.1.12",

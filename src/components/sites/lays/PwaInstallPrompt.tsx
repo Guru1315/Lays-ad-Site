@@ -7,15 +7,23 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
+const DISMISS_KEY = "crunch-lab:pwa-banner-dismissed:v1";
+
 export function PwaInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches ||
       Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
     setInstalled(standalone);
+    try {
+      setDismissed(window.localStorage.getItem(DISMISS_KEY) === "1");
+    } catch {
+      // The banner can still be dismissed for this page view if storage is unavailable.
+    }
 
     // App shell and static code are cached; account and community APIs stay network-only.
     if ("serviceWorker" in navigator) {
@@ -53,37 +61,55 @@ export function PwaInstallPrompt() {
     if (choice.outcome === "accepted") setInstalled(true);
   }
 
-  if (installed) return null;
+  function dismiss() {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      // Dismissal still applies until this page is refreshed.
+    }
+  }
+
+  if (installed || dismissed) return null;
 
   return (
-    <aside className="pwa-install" aria-label="Install Crunch Lab">
-      {helpOpen && (
-        <div className="pwa-install-help" id="pwa-install-help" role="status">
-          <button
-            className="pwa-install-close"
-            type="button"
-            onClick={() => setHelpOpen(false)}
-            aria-label="Close install instructions"
-          >
-            ×
-          </button>
-          <strong>Take Crunch Lab with you</strong>
-          <p>
-            On iPhone or iPad, tap Share, then Add to Home Screen. On Android or desktop,
-            use Install app in your browser menu. Open it once while online so it can save
-            the app shell for offline use.
-          </p>
+    <aside className="pwa-install-banner" aria-label="Install Crunch Lab">
+      <div className="pwa-install-copy">
+        <span className="pwa-install-spark" aria-hidden="true">✦</span>
+        <div>
+          <strong>Install our app</strong>
+          <p>Keep Crunch Lab on your device and open it from your home screen.</p>
         </div>
-      )}
-      <button
-        className="pwa-install-button"
-        type="button"
-        aria-expanded={helpOpen}
-        aria-controls="pwa-install-help"
-        onClick={install}
-      >
-        <span aria-hidden="true">↓</span> Install app
-      </button>
+      </div>
+      <div className="pwa-install-actions">
+        {helpOpen && (
+          <div className="pwa-install-help" id="pwa-install-help" role="status">
+            <strong>Install Crunch Lab</strong>
+            <p>
+              On iPhone or iPad, tap Share, then Add to Home Screen. On Android or desktop,
+              choose Install app in your browser menu. Open it once while online to cache
+              the app for offline use.
+            </p>
+          </div>
+        )}
+        <button
+          className="pwa-install-button"
+          type="button"
+          aria-expanded={helpOpen}
+          aria-controls="pwa-install-help"
+          onClick={install}
+        >
+          Install
+        </button>
+        <button
+          className="pwa-install-close"
+          type="button"
+          onClick={dismiss}
+          aria-label="Dismiss install suggestion"
+        >
+          ×
+        </button>
+      </div>
     </aside>
   );
 }

@@ -3194,3 +3194,156 @@
   .lab-falling-chip { top: 45%; }
 }
 
+
+/* ───────── Install app banner ───────── */
+.pwa-install-banner {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  min-height: 54px;
+  padding: calc(7px + env(safe-area-inset-top)) clamp(16px, 4vw, 54px) 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #fff;
+  background: linear-gradient(100deg, #a20b22, #d41432 54%, #a20b22);
+  box-shadow: 0 8px 24px rgba(35, 4, 9, 0.2);
+}
+
+.lays:has(> .pwa-install-banner) .lays-header {
+  top: calc(54px + env(safe-area-inset-top));
+}
+
+.pwa-install-copy,
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pwa-install-copy { min-width: 0; }
+.pwa-install-spark {
+  flex: none;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: #7a190e;
+  background: #ffd979;
+  font-size: 19px;
+}
+
+.pwa-install-copy strong {
+  display: block;
+  font: 800 14px/1.2 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pwa-install-copy p {
+  margin: 3px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+}
+
+.pwa-install-actions { flex: none; }
+
+.pwa-install-button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid #ffe8a3 !important;
+  border-radius: 999px;
+  color: #30110b !important;
+  background: #ffd979 !important;
+  font: 800 12px var(--f-mono);
+  text-transform: uppercase;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.pwa-install-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.pwa-install-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 50%;
+  color: #fff !important;
+  background: transparent !important;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.pwa-install-help {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: clamp(16px, 4vw, 54px);
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid rgba(24, 20, 18, 0.14);
+  border-radius: 16px;
+  color: #181412;
+  background: #fffaf0;
+  box-shadow: 0 16px 44px rgba(25, 8, 6, 0.22);
+}
+
+.pwa-install-help strong {
+  display: block;
+  margin-bottom: 7px;
+  font: 800 13px var(--f-mono);
+  text-transform: uppercase;
+}
+
+.pwa-install-help p {
+  margin: 0;
+  color: #60564c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .pwa-install-banner {
+    min-height: 52px;
+    padding-right: 12px;
+    padding-left: 12px;
+    gap: 8px;
+  }
+
+  .pwa-install-copy,
+  .pwa-install-actions { gap: 8px; }
+
+  .pwa-install-spark {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+
+  .pwa-install-copy strong { font-size: 12px; }
+  .pwa-install-copy p { display: none; }
+
+  .pwa-install-button {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .pwa-install-close {
+    width: 34px;
+    height: 34px;
+  }
+
+  .lays:has(> .pwa-install-banner) .lays-header {
+    top: calc(52px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 360px) {
+  .pwa-install-spark { display: none; }
+  .pwa-install-copy strong { letter-spacing: 0; }
+  .pwa-install-button { padding: 0 10px; }
+}

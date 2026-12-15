@@ -3161,13 +3161,31 @@
 }
 
 @media (max-width: 700px) {
-  .playlab { padding: 110px 24px 80px; }
-  .playlab-grid { grid-template-columns: 1fr; }
+  .playlab { padding: 110px 18px 72px; }
+  .playlab-grid { grid-template-columns: 1fr; gap: 14px; }
+  .playlab-head { margin-bottom: 30px; }
+  .playlab-title { font-size: clamp(38px, 11vw, 68px); }
+  .playlab-intro { font-size: 16px; }
   .lab-custom { grid-column: auto; }
-  .lab-custom-layout { grid-template-columns: 1fr; }
-  .lab-preview-wrap { min-height: 300px; }
+  .lab-custom-layout { grid-template-columns: 1fr; gap: 12px; }
+  .lab-preview-wrap { min-height: 280px; }
   .lab-card { padding: 22px 18px; border-radius: 18px; }
-  .lab-result button { margin-left: 0; }
+  .lab-choice-group button { min-height: 44px; }
+  .lab-actions > button,
+  .lab-saved-bags button { min-height: 44px; }
+  .lab-result { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .lab-result > span,
+  .lab-result strong { grid-column: 1 / -1; }
+  .lab-result button { min-height: 44px; margin-left: 0; padding: 0 10px; }
+  .lab-result-add { border-radius: 999px; text-decoration: none !important; }
+}
+
+@media (max-width: 380px) {
+  .playlab { padding-right: 14px; padding-left: 14px; }
+  .lab-card { padding: 20px 15px; }
+  .lab-result { grid-template-columns: 1fr; }
+  .lab-result > span,
+  .lab-result strong { grid-column: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

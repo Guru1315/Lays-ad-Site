@@ -12,6 +12,7 @@ import { ProfilePanel } from "./ProfilePanel";
 import { LaysContext, type LaysState } from "./store";
 import { Preloader } from "./Preloader";
 import { Header } from "./Header";
+import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { Hero } from "./Hero";
 import { Story } from "./Story";
 import { Storm } from "./Storm";
@@ -234,6 +235,7 @@ export function LaysExperience() {
       <div ref={rootRef} className="lays" data-ready={ready ? "1" : "0"}>
         {!ready && <Preloader progress={progress} loaded={!!assets} onDone={onPreloaderDone} />}
         <Header />
+        <PwaInstallPrompt />
         <ProfilePanel />
         <main>
           <Hero />

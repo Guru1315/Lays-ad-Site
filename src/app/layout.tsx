@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Inter, JetBrains_Mono, Pacifico } from "next/font/google";
 import "./globals.css";
 
@@ -28,6 +28,24 @@ export const metadata: Metadata = {
   title: "Crunch Lab — Lay's Crunch Experience (fan concept)",
   description:
     "A scroll-driven 3D flavor showcase: cinematic preloader, 3D bag carousel, story chapters, flavor wall, Build-a-Box and The Rack. Fan concept, not affiliated with Lay's.",
+  applicationName: "Crunch Lab",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Crunch Lab",
+  },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#c8102e",
 };
 
 export default function RootLayout({

@@ -54,6 +54,9 @@ export function PlayLab() {
     }
     const params = new URLSearchParams(window.location.search);
     const shared = params.get("bag");
+    const matchId = params.get("match");
+    const matchIndex = FLAVORS.findIndex((flavor) => flavor.id === matchId);
+    if (matchIndex >= 0) setQuizResult(matchIndex);
     if (shared) {
       try {
         const parsed = JSON.parse(shared) as Partial<CustomBag>;
@@ -101,6 +104,35 @@ export function PlayLab() {
     setQuizResult(result);
     updateEngagement({ quizCompletions: readEngagement().quizCompletions + 1 });
     setActive(result);
+  }
+
+  async function shareMatch() {
+    if (quizResult === null) return;
+    const flavor = FLAVORS[quizResult]!;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("bag");
+    url.searchParams.set("match", flavor.id);
+    url.hash = "play-lab";
+    const shareData = {
+      title: `My Crunch Lab match: ${flavor.name}`,
+      text: `My Flavor Finder match is ${flavor.name}. Find your crunch match!`,
+      url: url.toString(),
+    };
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share(shareData);
+        toast("Flavor match shared!");
+        return;
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      toast("Flavor match link copied.");
+    } catch {
+      toast("Sharing isn't available here. Copy the link from your address bar.");
+    }
   }
 
   function saveBag() {
@@ -198,7 +230,8 @@ export function PlayLab() {
             <div className="lab-result" aria-live="polite">
               <span className="mono">YOUR MATCH</span>
               <strong>{FLAVORS[quizResult]!.name}</strong>
-              <button type="button" onClick={() => addToBox(FLAVORS[quizResult]!.id)}>Add to my 3-pack +</button>
+              <button type="button" className="lab-primary lab-result-add" onClick={() => addToBox(FLAVORS[quizResult]!.id)}>Add to my 3-pack +</button>
+              <button type="button" className="lab-secondary" onClick={shareMatch}>Share my match</button>
             </div>
           )}
         </article>

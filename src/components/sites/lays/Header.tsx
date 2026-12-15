@@ -123,7 +123,7 @@ export function Header() {
             <i />
             <i />
           </span>
-          {sound ? "ON" : "OFF"}
+          <span className="lh-sound-label">{sound ? "ON" : "OFF"}</span>
         </button>
         <button
           type="button"

@@ -13,8 +13,8 @@ self.addEventListener("install", (event) => {
     const assets = new Set([
       "/manifest.webmanifest",
       "/offline.html",
-      "/icon-192.png",
-      "/icon-512.png",
+      "/crunch-lab-app-icon-192.jpg",
+      "/crunch-lab-app-icon-512.jpg",
     ]);
     for (const match of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
       assets.add(match[1]);
@@ -68,7 +68,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.pathname.startsWith("/_next/static/") ||
-      ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png"].includes(url.pathname)) {
+      ["/manifest.webmanifest", "/crunch-lab-app-icon-192.jpg", "/crunch-lab-app-icon-512.jpg"].includes(url.pathname)) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;
